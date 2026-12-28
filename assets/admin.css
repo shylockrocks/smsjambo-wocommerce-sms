@@ -1,0 +1,6 @@
+.smsjambo-result { margin-left: 8px; font-weight: 600; }
+.smsjambo-result.is-ok { color: #15703f; }
+.smsjambo-result.is-bad { color: #b42318; }
+.smsjambo-order-box textarea { width: 100%; }
+.smsjambo-order-box .smsjambo-result { margin-left: 0; }
+.smsjambo-counter { display: block; margin-top: 4px; color: #646970; font-size: 12px; }
