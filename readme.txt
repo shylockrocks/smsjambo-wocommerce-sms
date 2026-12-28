@@ -1,5 +1,5 @@
 === SmsJambo SMS for WooCommerce ===
-Contributors: smsjambo
+Contributors: shylockrocks
 Tags: sms, woocommerce, uganda, order notifications, bulk sms
 Requires at least: 6.5
 Tested up to: 7.2
