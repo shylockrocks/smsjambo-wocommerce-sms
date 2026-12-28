@@ -129,12 +129,7 @@ class SmsJambo_WC_Admin {
 			<?php if ( '' === $phone ) : ?>
 				<p><?php esc_html_e( 'This order has no billing phone number.', 'smsjambo-sms-for-woocommerce' ); ?></p>
 			<?php else : ?>
-				<p class="smsjambo-to">
-					<?php
-					/* translators: %s: phone number */
-					printf( esc_html__( 'To %s', 'smsjambo-sms-for-woocommerce' ), '<strong>' . esc_html( $phone ) . '</strong>' );
-					?>
-				</p>
+				<p class="smsjambo-to"><?php echo esc_html_x( 'To', 'SMS recipient', 'smsjambo-sms-for-woocommerce' ); ?> <strong><?php echo esc_html( $phone ); ?></strong></p>
 				<textarea class="smsjambo-message" rows="4" maxlength="640" placeholder="<?php esc_attr_e( 'Write a message to the customer', 'smsjambo-sms-for-woocommerce' ); ?>"></textarea>
 				<p><button type="button" class="button button-primary" data-smsjambo-order-send><?php esc_html_e( 'Send SMS', 'smsjambo-sms-for-woocommerce' ); ?></button></p>
 				<p class="smsjambo-result" data-smsjambo-order-result></p>
