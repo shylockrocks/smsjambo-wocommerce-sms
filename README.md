@@ -1,3 +1,5 @@
+![SmsJambo SMS for WooCommerce](.wordpress-org/banner-1544x500.png)
+
 # SmsJambo SMS for WooCommerce
 
 Send order SMS to your customers in Uganda through [SmsJambo](https://smsjambo.com), straight from WooCommerce.
