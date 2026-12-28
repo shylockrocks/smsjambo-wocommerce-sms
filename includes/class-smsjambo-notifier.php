@@ -172,7 +172,7 @@ class SmsJambo_WC_Notifier {
 	}
 
 	/**
-	 * Send and leave an order note either way.
+	 * Send and leave an order note either way. The message returned is HTML-escaped.
 	 *
 	 * @return array{ok: bool, message: string}
 	 */
@@ -181,7 +181,7 @@ class SmsJambo_WC_Notifier {
 		$whom = 'admin' === $who ? __( 'the shop', 'smsjambo-sms-for-woocommerce' ) : implode( ', ', $list );
 		if ( ! $list ) {
 			$order->add_order_note( __( 'SMS not sent: the order has no phone number.', 'smsjambo-sms-for-woocommerce' ) );
-			return array( 'ok' => false, 'message' => __( 'The order has no phone number.', 'smsjambo-sms-for-woocommerce' ) );
+			return array( 'ok' => false, 'message' => esc_html__( 'The order has no phone number.', 'smsjambo-sms-for-woocommerce' ) );
 		}
 		try {
 			$result = self::client()->send( $list, $message, $key );
@@ -193,9 +193,11 @@ class SmsJambo_WC_Notifier {
 		}
 		$accepted = (int) ( isset( $result['success_count'] ) ? $result['success_count'] : ( isset( $result['queued_count'] ) ? $result['queued_count'] : 0 ) );
 		if ( 0 === $accepted ) {
-			$why = ! empty( $result['international_blocked'] )
+			$why = esc_html(
+				! empty( $result['international_blocked'] )
 				? __( 'SmsJambo sends to Ugandan numbers only.', 'smsjambo-sms-for-woocommerce' )
-				: ( isset( $result['message'] ) ? (string) $result['message'] : __( 'the number was not accepted.', 'smsjambo-sms-for-woocommerce' ) );
+				: ( isset( $result['message'] ) ? (string) $result['message'] : __( 'the number was not accepted.', 'smsjambo-sms-for-woocommerce' ) )
+			);
 			/* translators: 1: who the SMS was for, 2: reason */
 			$order->add_order_note( sprintf( __( 'SMS to %1$s not sent: %2$s', 'smsjambo-sms-for-woocommerce' ), $whom, $why ) );
 			return array( 'ok' => false, 'message' => $why );
@@ -204,7 +206,7 @@ class SmsJambo_WC_Notifier {
 			/* translators: 1: who the SMS was for, 2: the message, 3: SmsJambo reference */
 			sprintf( __( 'SMS sent to %1$s through SmsJambo: "%2$s" (reference %3$s)', 'smsjambo-sms-for-woocommerce' ), $whom, $message, isset( $result['reference'] ) ? $result['reference'] : '-' )
 		);
-		return array( 'ok' => true, 'message' => __( 'SMS sent.', 'smsjambo-sms-for-woocommerce' ) );
+		return array( 'ok' => true, 'message' => esc_html__( 'SMS sent.', 'smsjambo-sms-for-woocommerce' ) );
 	}
 
 	public static function log( $level, $message ) {

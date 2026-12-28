@@ -59,6 +59,10 @@ foreach ( array(
 }
 
 $calls = array();
+$c     = new SmsJambo_WC_Client( 'k', '', transport( array( array( 'status' => 400, 'body' => '{"ok":false,"error":{"code":"x","message":"<b>Bad</b> number"}}' ) ), $calls ) );
+check( 'a message from SmsJambo arrives HTML-escaped', (bool) throws( function () use ( $c ) { $c->send( '0772123456', 'Hi' ); }, '&lt;b&gt;Bad&lt;/b&gt; number' ) );
+
+$calls = array();
 $c     = new SmsJambo_WC_Client( 'k', '', transport( array( ok_reply( array( 'balance' => '12500.5', 'currency' => 'UGX' ) ) ), $calls ) );
 check( 'balance is read with GET and no body', $c->balance() === array( 'balance' => 12500.5, 'currency' => 'UGX' ) && 'GET' === $calls[0]['method'] && ! isset( $calls[0]['args']['body'] ) );
 check( 'nothing without a key, number or text', throws( function () { new SmsJambo_WC_Client( '' ); }, 'API key' ) && throws( function () use ( $c ) { $c->send( '', 'Hi' ); }, 'no phone' ) && throws( function () use ( $c ) { $c->send( '0772123456', ' ' ); }, 'empty' ) );

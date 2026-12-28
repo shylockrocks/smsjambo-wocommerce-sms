@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * The API refused a request, or could not be reached.
+ * Its message is already HTML-escaped, so it can go into the page as it is.
  */
 class SmsJambo_WC_Error extends Exception {
 
@@ -48,7 +49,7 @@ class SmsJambo_WC_Client {
 	public function __construct( $api_key, $base_url = '', $transport = null ) {
 		$this->api_key = trim( (string) $api_key );
 		if ( '' === $this->api_key ) {
-			throw new SmsJambo_WC_Error( __( 'Add your SmsJambo API key first.', 'smsjambo-sms-for-woocommerce' ), 'no_key' );
+			throw new SmsJambo_WC_Error( esc_html__( 'Add your SmsJambo API key first.', 'smsjambo-sms-for-woocommerce' ), 'no_key' );
 		}
 		$this->base_url  = self::clean_base_url( $base_url );
 		$this->transport = $transport ? $transport : array( $this, 'wp_transport' );
@@ -113,10 +114,10 @@ class SmsJambo_WC_Client {
 		$numbers = self::clean_numbers( $numbers );
 		$message = trim( (string) $message );
 		if ( ! $numbers ) {
-			throw new SmsJambo_WC_Error( __( 'There is no phone number to send to.', 'smsjambo-sms-for-woocommerce' ), 'validation_error' );
+			throw new SmsJambo_WC_Error( esc_html__( 'There is no phone number to send to.', 'smsjambo-sms-for-woocommerce' ), 'validation_error' );
 		}
 		if ( '' === $message ) {
-			throw new SmsJambo_WC_Error( __( 'The message is empty.', 'smsjambo-sms-for-woocommerce' ), 'validation_error' );
+			throw new SmsJambo_WC_Error( esc_html__( 'The message is empty.', 'smsjambo-sms-for-woocommerce' ), 'validation_error' );
 		}
 		if ( '' === $idempotency_key ) {
 			$idempotency_key = 'wc-' . self::random_key();
@@ -161,7 +162,7 @@ class SmsJambo_WC_Client {
 				break;
 			}
 			if ( $i === $attempts ) {
-				throw new SmsJambo_WC_Error( __( 'Could not reach SmsJambo. Check the internet connection and try again.', 'smsjambo-sms-for-woocommerce' ), 'network' );
+				throw new SmsJambo_WC_Error( esc_html__( 'Could not reach SmsJambo. Check the internet connection and try again.', 'smsjambo-sms-for-woocommerce' ), 'network' );
 			}
 		}
 
@@ -177,7 +178,7 @@ class SmsJambo_WC_Client {
 			$message = isset( $friendly[ $status ] ) ? $friendly[ $status ]
 				/* translators: %d: HTTP status code */
 				: sprintf( __( 'Unexpected reply from SmsJambo (HTTP %d). Check the API address.', 'smsjambo-sms-for-woocommerce' ), $status );
-			throw new SmsJambo_WC_Error( $message, 'bad_reply', $status );
+			throw new SmsJambo_WC_Error( esc_html( $message ), 'bad_reply', (int) $status );
 		}
 		if ( ! empty( $decoded['ok'] ) && $status < 400 ) {
 			return isset( $decoded['data'] ) && is_array( $decoded['data'] ) ? $decoded['data'] : array();
@@ -185,7 +186,8 @@ class SmsJambo_WC_Client {
 		$error   = isset( $decoded['error'] ) && is_array( $decoded['error'] ) ? $decoded['error'] : array();
 		$message = isset( $friendly[ $status ] ) ? $friendly[ $status ]
 			: ( ! empty( $error['message'] ) ? (string) $error['message'] : __( 'SmsJambo refused the request.', 'smsjambo-sms-for-woocommerce' ) );
-		throw new SmsJambo_WC_Error( $message, isset( $error['code'] ) ? (string) $error['code'] : '', $status );
+		$code    = isset( $error['code'] ) ? (string) $error['code'] : '';
+		throw new SmsJambo_WC_Error( esc_html( $message ), esc_html( $code ), (int) $status );
 	}
 
 	/**

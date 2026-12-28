@@ -14,7 +14,8 @@ $GLOBALS['t_orders']  = array();
 $GLOBALS['t_logs']    = array();
 
 function __( $t, $d = null ) { return $t; }
-function esc_html__( $t, $d = null ) { return $t; }
+function esc_html( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES, 'UTF-8' ); }
+function esc_html__( $t, $d = null ) { return esc_html( $t ); }
 function wp_json_encode( $v ) { return json_encode( $v ); }
 function get_option( $k, $default = false ) { return array_key_exists( $k, $GLOBALS['t_options'] ) ? $GLOBALS['t_options'][ $k ] : $default; }
 function update_option( $k, $v ) { $GLOBALS['t_options'][ $k ] = $v; }

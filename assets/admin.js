@@ -4,8 +4,12 @@
 	var cfg = window.smsjamboWc || {};
 	var t = cfg.i18n || {};
 
+	// Our own strings go in as text; messages from the server are already HTML-escaped.
 	function show( $el, ok, text ) {
 		$el.text( text ).toggleClass( 'is-ok', !! ok ).toggleClass( 'is-bad', ! ok );
+	}
+	function showReply( $el, ok, html ) {
+		$el.html( html ).toggleClass( 'is-ok', !! ok ).toggleClass( 'is-bad', ! ok );
 	}
 
 	function call( action, data, $button, $result ) {
@@ -13,11 +17,19 @@
 		$result.removeClass( 'is-ok is-bad' ).text( t.working );
 		return $.post( cfg.ajaxUrl, $.extend( { action: action, nonce: cfg.nonce }, data ) )
 			.done( function ( r ) {
-				show( $result, r && r.success, ( r && r.data && r.data.message ) || t.failed );
+				if ( r && r.data && r.data.message ) {
+					showReply( $result, r.success, r.data.message );
+				} else {
+					show( $result, false, t.failed );
+				}
 			} )
 			.fail( function ( xhr ) {
 				var r = xhr.responseJSON;
-				show( $result, false, ( r && r.data && r.data.message ) || t.failed );
+				if ( r && r.data && r.data.message ) {
+					showReply( $result, false, r.data.message );
+				} else {
+					show( $result, false, t.failed );
+				}
 			} )
 			.always( function () {
 				$button.prop( 'disabled', false );

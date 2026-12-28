@@ -59,17 +59,23 @@ class SmsJambo_WC_Admin {
 		);
 	}
 
-	/**
-	 * Answer an admin-ajax request: check the nonce and the user's rights first.
+	/*
+	 * Every message sent back to the page is HTML-escaped here or where it was
+	 * made (SmsJambo_WC_Error), and admin.js shows it as HTML.
 	 */
-	private static function guard( $capability ) {
-		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) || ! current_user_can( $capability ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to do that.', 'smsjambo-sms-for-woocommerce' ) ), 403 );
+
+	/**
+	 * Stop unless the user may do this. (Each handler checks the nonce itself first.)
+	 */
+	private static function require_cap( $capability ) {
+		if ( ! current_user_can( $capability ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do that.', 'smsjambo-sms-for-woocommerce' ) ), 403 );
 		}
 	}
 
 	public static function ajax_check() {
-		self::guard( 'manage_woocommerce' );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		self::require_cap( 'manage_woocommerce' );
 		try {
 			$balance = SmsJambo_WC_Notifier::client()->balance();
 		} catch ( SmsJambo_WC_Error $e ) {
@@ -78,13 +84,14 @@ class SmsJambo_WC_Admin {
 		wp_send_json_success(
 			array(
 				/* translators: %s: balance, e.g. UGX 12,500 */
-				'message' => sprintf( __( 'Connected. Balance: %s', 'smsjambo-sms-for-woocommerce' ), $balance['currency'] . ' ' . number_format_i18n( $balance['balance'] ) ),
+				'message' => esc_html( sprintf( __( 'Connected. Balance: %s', 'smsjambo-sms-for-woocommerce' ), $balance['currency'] . ' ' . number_format_i18n( $balance['balance'] ) ) ),
 			)
 		);
 	}
 
 	public static function ajax_test() {
-		self::guard( 'manage_woocommerce' );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		self::require_cap( 'manage_woocommerce' );
 		$number = isset( $_POST['number'] ) ? sanitize_text_field( wp_unslash( $_POST['number'] ) ) : '';
 		$shop   = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		try {
@@ -94,10 +101,10 @@ class SmsJambo_WC_Admin {
 			wp_send_json_error( array( 'message' => $e->getMessage() ) );
 		}
 		if ( empty( $result['success_count'] ) && empty( $result['queued_count'] ) ) {
-			wp_send_json_error( array( 'message' => ! empty( $result['international_blocked'] ) ? __( 'SmsJambo sends to Ugandan numbers only.', 'smsjambo-sms-for-woocommerce' ) : __( 'SmsJambo did not accept that number.', 'smsjambo-sms-for-woocommerce' ) ) );
+			wp_send_json_error( array( 'message' => ! empty( $result['international_blocked'] ) ? esc_html__( 'SmsJambo sends to Ugandan numbers only.', 'smsjambo-sms-for-woocommerce' ) : esc_html__( 'SmsJambo did not accept that number.', 'smsjambo-sms-for-woocommerce' ) ) );
 		}
 		/* translators: %s: SmsJambo reference */
-		wp_send_json_success( array( 'message' => sprintf( __( 'Sent. Reference: %s', 'smsjambo-sms-for-woocommerce' ), isset( $result['reference'] ) ? $result['reference'] : '-' ) ) );
+		wp_send_json_success( array( 'message' => esc_html( sprintf( __( 'Sent. Reference: %s', 'smsjambo-sms-for-woocommerce' ), isset( $result['reference'] ) ? $result['reference'] : '-' ) ) ) );
 	}
 
 	public static function meta_box() {
@@ -140,18 +147,19 @@ class SmsJambo_WC_Admin {
 	}
 
 	public static function ajax_order_sms() {
-		self::guard( 'edit_shop_orders' );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		self::require_cap( 'edit_shop_orders' );
 		$order   = wc_get_order( isset( $_POST['order'] ) ? absint( $_POST['order'] ) : 0 );
 		$message = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
 		if ( ! $order ) {
-			wp_send_json_error( array( 'message' => __( 'Order not found.', 'smsjambo-sms-for-woocommerce' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Order not found.', 'smsjambo-sms-for-woocommerce' ) ) );
 		}
 		if ( ! SmsJambo_WC_Notifier::enabled() ) {
-			wp_send_json_error( array( 'message' => __( 'SmsJambo is not set up yet.', 'smsjambo-sms-for-woocommerce' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'SmsJambo is not set up yet.', 'smsjambo-sms-for-woocommerce' ) ) );
 		}
 		$text = SmsJambo_WC_Notifier::render( $message, SmsJambo_WC_Notifier::order_vars( $order ) );
 		if ( '' === $text ) {
-			wp_send_json_error( array( 'message' => __( 'Write a message first.', 'smsjambo-sms-for-woocommerce' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Write a message first.', 'smsjambo-sms-for-woocommerce' ) ) );
 		}
 		$result = SmsJambo_WC_Notifier::send_for_order( $order, $order->get_billing_phone(), $text );
 		if ( $result['ok'] ) {
