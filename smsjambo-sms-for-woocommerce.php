@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name:          SmsJambo SMS for WooCommerce
- * Plugin URI:           https://smsjambo.com
  * Description:          Send order SMS to your customers in Uganda through SmsJambo: order received, completed, cancelled and more, plus new order alerts to your staff.
  * Version:              1.0.0
  * Author:               SmsJambo
